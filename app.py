@@ -75,9 +75,9 @@ if not st.session_state.opened:
         st.rerun()
     st.stop()
 st.markdown('<div style="text-align:center;padding:12px 0"><span class="eyebrow">J ♡ P &nbsp; · &nbsp; FOREVER MY JAAN</span></div>',unsafe_allow_html=True)
-pages = ["Our story", "Love letters", "Play together", "Our universe", "Memories & music", "Our future", "Keepsake", "Private editor"]
+pages = ["Our story", "Love letters", "Play together", "Our universe", "Memories & music", "Our future", "Keepsake"]
 page = st.radio("Explore our universe", pages, horizontal=True, label_visibility="collapsed", key="chapter_nav")
-chapter_titles = {"Our story":"Every lifetime, you","Love letters":"Words from my heart","Play together":"Little moments of joy","Our universe":"Written in the stars","Memories & music":"Our little forever","Our future":"All our tomorrows","Keepsake":"A piece of our story","Private editor":"Behind the scenes"}
+chapter_titles = {"Our story":"Every lifetime, you","Love letters":"Words from my heart","Play together":"Little moments of joy","Our universe":"Written in the stars","Memories & music":"Our little forever","Our future":"All our tomorrows","Keepsake":"A piece of our story"}
 st.markdown(f'<div class="chapter"><div class="eyebrow">CHAPTER {pages.index(page)+1:02} · {esc(page)}</div><h2>{esc(chapter_titles[page])}</h2></div>',unsafe_allow_html=True)
 if page == "Our story":
     @st.fragment(run_every="1s")
@@ -165,28 +165,6 @@ if page == "Keepsake":
     buf=io.BytesIO(); im.save(buf,format="PNG")
     st.image(buf.getvalue())
     st.download_button("Download our keepsake",buf.getvalue(),"forever-my-jaan.png","image/png")
-    st.stop()
-if page == "Private editor":
-    admin=secret("ADMIN_PASSCODE")
-    if not admin:
-        st.info("Set ADMIN_PASSCODE in Streamlit secrets to enable the private editor.")
-        st.stop()
-    if not st.session_state.get("admin_ok"):
-        with st.form("admin_gate"):
-            attempt=st.text_input("Admin passcode",type="password")
-            if st.form_submit_button("Unlock editor"):
-                if hmac.compare_digest(attempt.encode(),admin.encode()):
-                    st.session_state.admin_ok=True
-                    st.rerun()
-                else: st.error("Incorrect passcode")
-        st.stop()
-    st.caption("Edit and download configuration; replace config.json in GitHub to publish. No server-side persistence.")
-    edited=st.text_area("Configuration",json.dumps(cfg,ensure_ascii=False,indent=2),height=400)
-    try:
-        candidate=json.loads(edited)
-        if not isinstance(candidate,dict) or not all(k in candidate for k in cfg): raise ValueError("Missing required keys")
-        st.download_button("Download updated config.json",json.dumps(candidate,ensure_ascii=False,indent=2),"config.json","application/json")
-    except (ValueError,TypeError): st.error("Invalid configuration")
     st.stop()
 if page == "Memories & music":
     st.header("Our soundtrack and memories")
