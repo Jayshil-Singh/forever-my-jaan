@@ -1,5 +1,6 @@
 import streamlit as st
 import json, random, html, hmac, io
+from cms import load_local, THEMES, PAGES, unlocked
 from streamlit.errors import StreamlitSecretNotFoundError
 from PIL import Image, ImageDraw, ImageFont
 import streamlit.components.v1 as components
@@ -8,7 +9,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).parent
-cfg = json.loads((ROOT / 'config.json').read_text(encoding='utf-8'))
+cfg = load_local()
 st.set_page_config(page_title='Forever My Jaan | Patricia & Jayshil', page_icon='💌', layout='centered', initial_sidebar_state='collapsed')
 esc = lambda s: html.escape(str(s))
 def secret(key):
@@ -65,7 +66,10 @@ button:focus-visible{outline:3px solid #fff0cf!important;outline-offset:3px}
 @media(max-width:600px){.block-container{padding:1rem .85rem 3rem}.hero{padding:42px 12px 30px;border-radius:22px}.panel{padding:18px}.counter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.spark{display:none}*{animation:none!important;transition:none!important}}
 </style>''', unsafe_allow_html=True)
-st.markdown(''.join(f'<span aria-hidden="true" class="spark" style="left:{i*7%100}%;animation-delay:-{i*1.7}s;font-size:{12+i%4*5}px">{ "♡" if i%2 else "✦"}</span>' for i in range(15)),unsafe_allow_html=True)
+if cfg['particles']:
+    st.markdown(''.join(f'<span aria-hidden="true" class="spark" style="left:{i*7%100}%;animation-delay:-{i*1.7}s;font-size:{12+i%4*5}px">{ "♡" if i%2 else "✦"}</span>' for i in range(15)),unsafe_allow_html=True)
+bg,gold,rose=THEMES[cfg["theme"]]
+st.markdown(f"<style>.stApp{{background:radial-gradient(ellipse at top,{rose}33,transparent 55%),{bg}}} .eyebrow,.seal{{color:{gold}}} h1,h2,h3{{color:{gold}!important}} .stButton button{{background:linear-gradient(110deg,{gold},{rose})}}</style>",unsafe_allow_html=True)
 if not st.session_state.get("opened"):
     st.markdown(f'<div class="hero"><div class="seal">J ♡ P</div><div class="eyebrow">A LITTLE CORNER OF THE UNIVERSE · JUST FOR YOU</div><h1>Forever My Jaan<br><span style="font-size:.55em">{esc(cfg["her_name"])}</span></h1><p>Of all the people in this world, my heart found you.<br>And if I had a thousand lifetimes, I would still search for you in every single one.</p><div style="font-size:2rem;color:#f4b5b5">♡</div></div>',unsafe_allow_html=True)
 if 'opened' not in st.session_state: st.session_state.opened=False
@@ -75,11 +79,27 @@ if not st.session_state.opened:
         st.rerun()
     st.stop()
 st.markdown('<div style="text-align:center;padding:12px 0"><span class="eyebrow">J ♡ P &nbsp; · &nbsp; FOREVER MY JAAN</span></div>',unsafe_allow_html=True)
-pages = ["Our story", "Love letters", "Play together", "Our universe", "Memories & music", "Our future", "Keepsake"]
+pages = [p for p in PAGES if p not in cfg["hidden_pages"]]
 page = st.radio("Explore our universe", pages, horizontal=True, label_visibility="collapsed", key="chapter_nav")
-chapter_titles = {"Our story":"Every lifetime, you","Love letters":"Words from my heart","Play together":"Little moments of joy","Our universe":"Written in the stars","Memories & music":"Our little forever","Our future":"All our tomorrows","Keepsake":"A piece of our story"}
+chapter_titles = {"Our story":"Every lifetime, you","Love letters":"Words from my heart","Play together":"Little moments of joy","Our universe":"Written in the stars","Memories & music":"Our little forever","Our future":"All our tomorrows","Keepsake":"A piece of our story","Storybook":"Pages of our love","Time capsules":"For a future tomorrow"}
 st.markdown(f'<div class="chapter"><div class="eyebrow">CHAPTER {pages.index(page)+1:02} · {esc(page)}</div><h2>{esc(chapter_titles[page])}</h2></div>',unsafe_allow_html=True)
+if page == "Storybook":
+    index=st.number_input("Turn to page",min_value=1,max_value=len(cfg["timeline"]),step=1)
+    chapter=cfg["timeline"][index-1]
+    st.markdown(f'<div class="panel"><div class="eyebrow">PAGE {index}</div><h2>{esc(chapter["title"])}</h2>{esc(chapter["text"])}</div>',unsafe_allow_html=True)
+    st.stop()
+if page == "Time capsules":
+    today=datetime.now(ZoneInfo("Pacific/Fiji")).date()
+    for row in cfg["capsules"]:
+        if date.fromisoformat(row["date"])>today:
+            st.caption("A sealed surprise unlocks on "+row["date"])
+    for row in unlocked(cfg["capsules"],today):
+        with st.expander(row["title"]): st.write(row["message"])
+    if not cfg["capsules"]: st.caption("More surprises are waiting to be written.")
+    st.stop()
 if page == "Our story":
+    hour=datetime.now(ZoneInfo("Pacific/Fiji")).hour
+    st.write(("Good morning" if hour<12 else "Good afternoon" if hour<18 else "Good evening")+", Jaan ♡")
     @st.fragment(run_every="1s")
     def live_counter():
         now = datetime.now(ZoneInfo("Pacific/Fiji"))
@@ -89,7 +109,7 @@ if page == "Our story":
         h, rem = divmod(rem,3600)
         m, s = divmod(rem,60)
         cells = "".join(f'<div class="counter-cell"><strong>{value}</strong><small>{label}</small></div>' for label,value in [("Days",f"{d:,}"),("Hours",f"{h:02}"),("Minutes",f"{m:02}"),("Seconds",f"{s:02}")])
-        st.markdown(f'<div class="panel" style="text-align:center"><div class="eyebrow">SINCE 20 FEBRUARY 2023</div><div class="counter-grid">{cells}</div>Every second with you matters.</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="panel" style="text-align:center"><div class="eyebrow">SINCE {start.strftime("%d %B %Y").upper()}</div><div class="counter-grid">{cells}</div>Every second with you matters.</div>', unsafe_allow_html=True)
         next_date = start.date().replace(year=now.year)
         if next_date < now.date(): next_date = next_date.replace(year=now.year+1)
         st.caption(f"Next anniversary: {(next_date-now.date()).days} days")
@@ -103,7 +123,7 @@ if page == "Love letters":
     st.header("100 reasons I love you")
     index = st.slider("Choose a reason",1,len(cfg["reasons"]),1)
     if st.button("Reveal this reason"): st.session_state.reason = index
-    if "reason" in st.session_state: st.success(cfg["reasons"][st.session_state.reason-1])
+    if "reason" in st.session_state: st.success(cfg["reasons"][min(st.session_state.reason,len(cfg["reasons"]))-1])
     if st.button("Open my sealed letter"):
         st.session_state.letter_open = True
     if st.session_state.get("letter_open"):
@@ -173,15 +193,16 @@ if page == "Memories & music":
         if voice.suffix.lower() in {".mp3",".wav",".ogg"}: st.audio(str(voice))
     for video in sorted((ROOT/"assets").glob("*.mp4")): st.video(str(video))
     if not any((ROOT/"assets").glob("*.mp4")): st.caption("A personal video can be added to assets.")
-for music in [p for p in sorted((ROOT/'assets').glob('*.mp3')) if p.stem != 'voice'][:1]:
-    st.caption('Our soundtrack · press play')
-    st.audio(music.read_bytes(),format='audio/mp3')
+tracks=[p for p in sorted((ROOT/'assets').glob('*.mp3')) if p.stem != 'voice']
+if tracks:
+    music=st.selectbox("Our soundtrack",[p.name for p in tracks])
+    st.audio((ROOT/"assets"/music).read_bytes(),format="audio/mp3")
 st.header('Every day, I choose you')
 try:
     start=date.fromisoformat(cfg['anniversary'])
     days=(datetime.now(ZoneInfo('Pacific/Fiji')).date()-start).days
     if days<0: raise ValueError('Future date')
-    st.markdown(f'<div class="panel" style="text-align:center"><div style="font-size:3rem;color:#ffd1bc">{days:,}</div>days of our story, and counting ♡<br><small>Since 20 February 2023 · Patricia &amp; Jayshil</small></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="panel" style="text-align:center"><div style="font-size:3rem;color:#ffd1bc">{days:,}</div>days of our story, and counting ♡<br><small>Since {esc(cfg["anniversary"])} · {esc(cfg["her_name"])} &amp; {esc(cfg["your_name"])}</small></div>',unsafe_allow_html=True)
 except (ValueError,TypeError):
     st.markdown('<div class="panel" style="text-align:center">One day at a time. One lifetime together.</div>',unsafe_allow_html=True)
 st.header('Our story')
