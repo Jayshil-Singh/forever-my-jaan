@@ -50,6 +50,20 @@ class Store:
     def publish(self,c,sha):
         validate(c)
         return self.put("config.json",json.dumps(c,ensure_ascii=False,indent=2).encode(),sha)
-    def upload(self,name,data):
+    def upload(self,name,data,category=None):
         if not re.fullmatch(r"[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|mp3|wav|ogg|mp4)",name,re.I) or len(data)>10*1024*1024 or not data: raise ValueError("Invalid filename or size (10 MB max)")
-        return self.put("assets/"+name,data)
+        if category is not None:
+            if category not in MEDIA_TYPES or Path(name).suffix.lower().lstrip(".") not in MEDIA_TYPES[category]:
+                raise ValueError("File type does not match folder")
+        return self.put("assets/"+(category+"/" if category else "")+name,data)
+    def media_list(self,category):
+        if category not in MEDIA_TYPES: raise ValueError("Unknown folder")
+        return [r["name"] for r in self.read("assets/"+category) if r["type"]=="file" and Path(r["name"]).suffix.lower().lstrip(".") in MEDIA_TYPES[category]]
+MEDIA_TYPES={"photos":["jpg","jpeg","png","webp"],"videos":["mp4"],"music":["mp3","wav","ogg"],"voice":["mp3","wav","ogg"],"backgrounds":["jpg","jpeg","png","webp"]}
+def media_files(category):
+    types=MEDIA_TYPES[category]
+    base=ROOT/"assets"
+    nested=[p for p in (base/category).glob("*") if p.is_file() and p.suffix.lower().lstrip(".") in types]
+    legacy=[p for p in base.glob("*") if p.is_file() and p.suffix.lower().lstrip(".") in types and (category!="voice" or p.stem=="voice") and (category!="music" or p.stem!="voice") and category!="backgrounds"]
+    return sorted(nested+legacy)
+
