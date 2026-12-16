@@ -1,6 +1,6 @@
 import streamlit as st
 import json, random, html, hmac, io
-from cms import load_local, THEMES, PAGES, unlocked
+from cms import load_local, THEMES, PAGES, unlocked, media_files
 from streamlit.errors import StreamlitSecretNotFoundError
 from PIL import Image, ImageDraw, ImageFont
 import streamlit.components.v1 as components
@@ -189,14 +189,14 @@ if page == "Keepsake":
 if page == "Memories & music":
     st.header("Our soundtrack and memories")
     if cfg.get("lyrics"): st.write(cfg["lyrics"])
-    for voice in sorted((ROOT/"assets").glob("voice.*")):
+    for voice in media_files("voice"):
         if voice.suffix.lower() in {".mp3",".wav",".ogg"}: st.audio(str(voice))
-    for video in sorted((ROOT/"assets").glob("*.mp4")): st.video(str(video))
-    if not any((ROOT/"assets").glob("*.mp4")): st.caption("A personal video can be added to assets.")
-tracks=[p for p in sorted((ROOT/'assets').glob('*.mp3')) if p.stem != 'voice']
+    for video in media_files("videos"): st.video(str(video))
+    if not media_files("videos"): st.caption("A personal video can be added to assets.")
+tracks=media_files("music")
 if tracks:
-    music=st.selectbox("Our soundtrack",[p.name for p in tracks])
-    st.audio((ROOT/"assets"/music).read_bytes(),format="audio/mp3")
+    music=st.selectbox("Our soundtrack",tracks,format_func=lambda p:p.name)
+    st.audio(str(music),format={"mp3":"audio/mpeg","wav":"audio/wav","ogg":"audio/ogg"}[music.suffix.lower()[1:]])
 st.header('Every day, I choose you')
 try:
     start=date.fromisoformat(cfg['anniversary'])
@@ -213,11 +213,11 @@ for i,reason in enumerate(cfg['reasons'],1):
     with st.expander(f'♡  Open reason {i:02}'):
         st.write(reason)
 st.header('Our memories')
-photos=sorted(p for p in (ROOT/'assets').iterdir() if p.suffix.lower() in {'.jpg','.jpeg','.png','.webp'})
+photos=media_files("photos")
 if photos:
     cols=st.columns(2)
     for i,p in enumerate(photos):
-        with cols[i%2]: st.image(str(p),caption=cfg.get('captions',{}).get(p.name,''),use_container_width=True)
+        with cols[i%2]: st.image(str(p),caption=cfg.get('captions',{}).get(p.relative_to(ROOT/'assets').as_posix(),cfg.get('captions',{}).get(p.name,'')),use_container_width=True)
 else:
     st.markdown('<div class="panel">The best pictures are the moments we carry in our hearts. ♡</div>',unsafe_allow_html=True)
 st.header('A letter from my heart')
