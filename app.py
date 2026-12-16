@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).parent
 cfg = json.loads((ROOT / 'config.json').read_text(encoding='utf-8'))
-st.set_page_config(page_title='Forever My Jaan | Patricia & Jayshil', page_icon='💌', layout='centered')
+st.set_page_config(page_title='Forever My Jaan | Patricia & Jayshil', page_icon='💌', layout='centered', initial_sidebar_state='collapsed')
 esc = lambda s: html.escape(str(s))
 def secret(key):
     try:
@@ -32,32 +32,53 @@ if password and st.sidebar.button("Lock website"):
     st.rerun()
 
 st.markdown('''<style>
-.stApp {background: radial-gradient(ellipse at 50% 0%, #671d38 0%, #2b101e 45%, #100a13 100%); color:#fff0e8;}
-[data-testid="stHeader"] {background:transparent;}
-.block-container {max-width:850px;padding-top:3rem;padding-bottom:4rem;}
-h1,h2,h3 {font-family:Georgia,serif!important;color:#ffe1d0!important;}
-p,label {color:#f8dedb;}
-.hero {text-align:center;padding:65px 15px 45px;position:relative;}
-.hero h1 {font-size:clamp(2.7rem,8vw,5rem);font-weight:400;line-height:1.05;margin:20px 0;}
-.eyebrow {letter-spacing:.25em;font-size:.72rem;color:#f3b7a6;}
-.panel {background:linear-gradient(135deg,#ffffff0c,#e7a18c12);border:1px solid #e7a18c40;border-radius:20px;padding:24px;margin:12px 0;line-height:1.8;}
-.letter {font-family:Georgia,serif;font-size:1.15rem;white-space:pre-wrap;}
-.stButton button {background:#f3c0ae;color:#361729;border:0;border-radius:30px;padding:.65rem 1.3rem;min-height:44px;}
-.stButton button:hover {background:#ffe2d3;color:#361729;}
-.spark {position:fixed;pointer-events:none;z-index:0;color:#f7b9bb;opacity:.35;animation:float 12s linear infinite;}
-@keyframes float {from {transform:translateY(105vh) rotate(0deg);} to {transform:translateY(-15vh) rotate(35deg);}}
-@media(prefers-reduced-motion:reduce){.spark{display:none;}}
+:root{--rose:#efb6bb;--gold:#f4d4a5;--ink:#160c17}
+.stApp{background:radial-gradient(ellipse at 12% 0%,#63263f66,transparent 45%),radial-gradient(ellipse at 90% 35%,#56233d55,transparent 50%),linear-gradient(150deg,#210f20,#100b16 70%);color:#f9e9e5}
+[data-testid="stHeader"]{background:transparent}
+.block-container{max-width:1050px;padding:2rem 2rem 5rem}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif!important;color:#ffe6d2!important;font-weight:400!important;letter-spacing:-.025em}
+h2{margin-top:1.5rem!important}
+p,label{color:#f7dedb}
+.hero{text-align:center;padding:clamp(40px,8vw,100px) 20px 45px;position:relative;border:1px solid #e8bca344;border-radius:32px;background:radial-gradient(ellipse at top,#9e456044,transparent 70%),linear-gradient(135deg,#ffffff08,#ffffff02);overflow:hidden;box-shadow:0 25px 90px #0005}
+.hero h1{font-size:clamp(2.8rem,8vw,6rem);line-height:1.05;margin:24px 0}
+.hero p{max-width:580px;margin:0 auto;line-height:1.9;font-family:Georgia,serif;font-size:clamp(1rem,2vw,1.25rem)}
+.eyebrow{letter-spacing:.23em;font-size:.7rem;color:#f4d4a5;text-transform:uppercase}
+.seal{display:grid;place-items:center;margin:0 auto 24px;width:80px;height:80px;border:1px solid #f4d4a599;border-radius:50%;color:#f4d4a5;font:30px Georgia;box-shadow:0 0 35px #efb6bb33,inset 0 0 20px #efb6bb22}
+.panel{background:linear-gradient(135deg,#ffffff0c,#e7a18c0b);border:1px solid #e7a18c40;border-radius:24px;padding:28px;margin:12px 0;line-height:1.8;box-shadow:0 12px 35px #0002}
+.letter{font-family:Georgia,serif;font-size:1.15rem;white-space:pre-wrap}
+.stButton button,.stDownloadButton button,[data-testid="stFormSubmitButton"] button{background:linear-gradient(110deg,#f7d9b8,#e7a4af);color:#341626;border:1px solid #f7d9b8;border-radius:16px;padding:.75rem 1.3rem;min-height:48px;font-weight:600;transition:transform .2s,box-shadow .2s}
+.stButton button:hover,.stDownloadButton button:hover{transform:translateY(-2px);box-shadow:0 6px 24px #efb6bb40;color:#341626}
+button:focus-visible{outline:3px solid #fff0cf!important;outline-offset:3px}
+[data-testid="stExpander"]{border:1px solid #e7a18c40;border-radius:18px;background:#ffffff06;overflow:hidden}
+[data-testid="stExpander"] summary{padding:14px}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#32182d,#1a1020);border-right:1px solid #e7a18c33}
+[data-testid="stImage"] img{border-radius:12px;border:5px solid #f8e5d8;box-shadow:0 10px 30px #0005}
+[data-testid="stAlert"]{border-radius:18px}
+.spark{position:fixed;pointer-events:none;z-index:0;color:#f7b9bb;opacity:.22;animation:float 15s linear infinite}
+@keyframes float{from{transform:translateY(105vh) rotate(0deg)}to{transform:translateY(-15vh) rotate(35deg)}}
+.chapter{padding:22px 0 8px;text-align:center}
+.chapter h2{font-size:clamp(2rem,5vw,3.5rem);margin:8px 0!important}
+.counter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.counter-cell{background:#ffffff09;border:1px solid #f4d4a544;border-radius:18px;padding:18px 5px;text-align:center}
+.counter-cell strong{display:block;font:clamp(1.6rem,5vw,3rem) Georgia;color:#ffe0bd;font-variant-numeric:tabular-nums}
+.counter-cell small{font-size:.7rem;letter-spacing:.12em;color:#f0c4c5;text-transform:uppercase}
+@media(max-width:600px){.block-container{padding:1rem .85rem 3rem}.hero{padding:42px 12px 30px;border-radius:22px}.panel{padding:18px}.counter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.spark{display:none}*{animation:none!important;transition:none!important}}
 </style>''', unsafe_allow_html=True)
 st.markdown(''.join(f'<span aria-hidden="true" class="spark" style="left:{i*7%100}%;animation-delay:-{i*1.7}s;font-size:{12+i%4*5}px">{ "♡" if i%2 else "✦"}</span>' for i in range(15)),unsafe_allow_html=True)
-st.markdown(f'<div class="hero"><div class="eyebrow">A LITTLE CORNER OF THE UNIVERSE · JUST FOR YOU</div><h1>Forever My Jaan<br><span style="font-size:.55em">{esc(cfg["her_name"])}</span></h1><p>Of all the people in this world, my heart found you.<br>And if I had a thousand lifetimes, I would still search for you in every single one.</p><div style="font-size:2rem;color:#f4b5b5">♡</div></div>',unsafe_allow_html=True)
+if not st.session_state.get("opened"):
+    st.markdown(f'<div class="hero"><div class="seal">J ♡ P</div><div class="eyebrow">A LITTLE CORNER OF THE UNIVERSE · JUST FOR YOU</div><h1>Forever My Jaan<br><span style="font-size:.55em">{esc(cfg["her_name"])}</span></h1><p>Of all the people in this world, my heart found you.<br>And if I had a thousand lifetimes, I would still search for you in every single one.</p><div style="font-size:2rem;color:#f4b5b5">♡</div></div>',unsafe_allow_html=True)
 if 'opened' not in st.session_state: st.session_state.opened=False
 if not st.session_state.opened:
     if st.button('Open your surprise 💌',use_container_width=True):
         st.session_state.opened=True
         st.rerun()
     st.stop()
-st.sidebar.caption("FOREVER MY JAAN · V4")
-page = st.sidebar.radio("Explore our universe", ["Our story", "Love letters", "Play together", "Our universe", "Memories & music", "Our future", "Keepsake", "Private editor"])
+st.markdown('<div style="text-align:center;padding:12px 0"><span class="eyebrow">J ♡ P &nbsp; · &nbsp; FOREVER MY JAAN</span></div>',unsafe_allow_html=True)
+pages = ["Our story", "Love letters", "Play together", "Our universe", "Memories & music", "Our future", "Keepsake", "Private editor"]
+page = st.radio("Explore our universe", pages, horizontal=True, label_visibility="collapsed", key="chapter_nav")
+chapter_titles = {"Our story":"Every lifetime, you","Love letters":"Words from my heart","Play together":"Little moments of joy","Our universe":"Written in the stars","Memories & music":"Our little forever","Our future":"All our tomorrows","Keepsake":"A piece of our story","Private editor":"Behind the scenes"}
+st.markdown(f'<div class="chapter"><div class="eyebrow">CHAPTER {pages.index(page)+1:02} · {esc(page)}</div><h2>{esc(chapter_titles[page])}</h2></div>',unsafe_allow_html=True)
 if page == "Our story":
     @st.fragment(run_every="1s")
     def live_counter():
@@ -67,7 +88,8 @@ if page == "Our story":
         d, rem = divmod(seconds,86400)
         h, rem = divmod(rem,3600)
         m, s = divmod(rem,60)
-        st.markdown(f'<div class="panel" style="text-align:center"><h2>{d:,} days · {h:02}:{m:02}:{s:02}</h2>Every second with you matters.</div>', unsafe_allow_html=True)
+        cells = "".join(f'<div class="counter-cell"><strong>{value}</strong><small>{label}</small></div>' for label,value in [("Days",f"{d:,}"),("Hours",f"{h:02}"),("Minutes",f"{m:02}"),("Seconds",f"{s:02}")])
+        st.markdown(f'<div class="panel" style="text-align:center"><div class="eyebrow">SINCE 20 FEBRUARY 2023</div><div class="counter-grid">{cells}</div>Every second with you matters.</div>', unsafe_allow_html=True)
         next_date = start.date().replace(year=now.year)
         if next_date < now.date(): next_date = next_date.replace(year=now.year+1)
         st.caption(f"Next anniversary: {(next_date-now.date()).days} days")
